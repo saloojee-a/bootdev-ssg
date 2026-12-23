@@ -1,6 +1,6 @@
 import unittest
 
-from textnode import TextNode, TextType
+from textnode import TextNode, TextType, text_node_to_html_node
 
 
 class TestTextNode(unittest.TestCase):
@@ -29,6 +29,24 @@ class TestTextNode(unittest.TestCase):
         node8 = TextNode("This is another link", TextType.LINK, "https://www.boot.dev")
 
         self.assertNotEqual(node7, node8)
+
+    def test_text(self):
+        node = TextNode("This is a text node", TextType.TEXT)
+        html_node = text_node_to_html_node(node)
+        self.assertEqual(html_node.tag, None)
+        self.assertEqual(html_node.value, "This is a text node")
+
+    def test_italic(self):
+        node = TextNode("This is an italic text node", TextType.ITALIC)
+        italic_node = text_node_to_html_node(node)
+        self.assertEqual(italic_node.tag, "i")
+        self.assertEqual(italic_node.value, "This is an italic text node")
+
+    def test_link_text(self):
+        node = TextNode("This is a link node", TextType.LINK, "https://www.boot.dev")
+        link_node = text_node_to_html_node(node)
+        self.assertEqual(link_node.tag, "a")
+        self.assertEqual(link_node.props["href"], "https://www.boot.dev")
 
 
 if __name__ == "__main__":

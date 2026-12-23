@@ -1,20 +1,17 @@
-from http.client import UnimplementedFileMode
-
-
 class HTMLNode:
     def __init__(
         self,
-        tag: str = None,
-        value: str = None,
-        children: [HTMLNode] = None,
-        props: dict[str, str] = None,
+        tag: str | None = None,
+        value: str | None = None,
+        children: list["HTMLNode"] | None = None,
+        props: dict[str, str] | None = None,
     ):
         self.tag = tag
         self.value = value
         self.children = children
         self.props = props
 
-    def to_html(self) -> None:
+    def to_html(self):
         raise NotImplementedError
 
     def props_to_html(self) -> str:
@@ -31,3 +28,46 @@ class HTMLNode:
         print(
             f"HTMLNode: {self}\nTag: {self.tag}\nValue: {self.value}\nChildren: {self.children}\nProps: {self.props}"
         )
+
+
+class LeafNode(HTMLNode):
+    def __init__(
+        self,
+        tag: str | None,
+        value: str,
+        props: dict[str, str] | None = None,
+    ):
+        super().__init__(tag=tag, value=value, props=props)
+
+    def to_html(self) -> str:
+        if self.value is None:
+            raise ValueError("all leaf nodes must have a value")
+
+        if self.tag is None:
+            return self.value
+
+        return f"<{self.tag}{self.props_to_html()}>{self.value}</{self.tag}>"
+
+    def __repr__(self):
+        print(
+            f"HTMLNode: {self}\nTag: {self.tag}\nValue: {self.value}\nProps: {self.props}"
+        )
+
+
+class ParentNode(HTMLNode):
+    def __init__(
+        self, tag: str, children: list["HTMLNode"], props: dict[str, str] | None = None
+    ):
+        super().__init__(tag=tag, children=children, props=props)
+
+    def to_html(self) -> str:
+        if self.tag is None:
+            raise ValueError("tag for parent node must not be None")
+
+        if self.children is None:
+            raise ValueError("parent node must have children")
+
+        contents = ""
+        for child in self.children:
+            contents += child.to_html()
+        return f"<{self.tag}{self.props_to_html()}>{contents}</{self.tag}>"
