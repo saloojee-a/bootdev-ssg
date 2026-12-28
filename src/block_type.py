@@ -17,7 +17,7 @@ def block_to_block_type(text: str) -> BlockType:
         return BlockType.HEADING
 
     # multiline code block
-    if re.fullmatch(r"```[^\n]*\n[\s\S]*?^```", text, re.MULTILINE):
+    if re.fullmatch(r"```.*?```", text, re.DOTALL):
         return BlockType.CODE
 
     lines = text.splitlines()
@@ -31,7 +31,7 @@ def block_to_block_type(text: str) -> BlockType:
         return BlockType.UNORDERED_LIST
 
     # ordered list
-    if lines and all(re.match(r"\d+\. ", line) for line in lines):
+    if lines and all(re.match(r"^\d+\. ", line) for line in lines):
         return BlockType.ORDERED_LIST
 
     return BlockType.PARAGRAPH

@@ -46,7 +46,8 @@ class LeafNode(HTMLNode):
         if self.tag is None:
             return self.value
 
-        return f"<{self.tag}{self.props_to_html()}>{self.value}</{self.tag}>"
+        props = self.props_to_html()
+        return f"<{self.tag}{' ' + props if props else ''}>{self.value}</{self.tag}>"
 
     def __repr__(self):
         print(
