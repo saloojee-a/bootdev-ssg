@@ -1,6 +1,7 @@
 import os
 import shutil
 
+from generate_page import generate_page
 from textnode import TextNode, TextType
 
 
@@ -16,6 +17,8 @@ def main():
     path = os.path.join(os.getcwd(), "static")
     public = os.path.join(os.getcwd(), "public")
     copy_static(path, public)
+
+    generate_page("content/index.md", "template.html", "public/index.html")
 
 
 def copy_static(path: str, public: str) -> None:
