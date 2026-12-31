@@ -14,7 +14,7 @@ def main():
         shutil.rmtree("./docs")
 
     path = os.path.join(os.getcwd(), "static")
-    docs = os.path.join(os.getcwd(), "public")
+    docs = os.path.join(os.getcwd(), "docs")
     copy_static(path, docs)
 
     content = os.path.join(os.getcwd(), "content")
