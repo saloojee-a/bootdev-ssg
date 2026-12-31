@@ -6,11 +6,6 @@ from textnode import TextNode, TextType
 
 
 def main():
-
-    node = TextNode("this is some anchor text", TextType.LINK, "https://www.boot.dev")
-
-    print(node)
-
     if os.path.exists("./public"):
         shutil.rmtree("./public")
 
@@ -18,7 +13,8 @@ def main():
     public = os.path.join(os.getcwd(), "public")
     copy_static(path, public)
 
-    generate_page("content/index.md", "template.html", "public/index.html")
+    content = os.path.join(os.getcwd(), "content")
+    generate_pages_recursive(content, public)
 
 
 def copy_static(path: str, public: str) -> None:
@@ -32,6 +28,18 @@ def copy_static(path: str, public: str) -> None:
             print(f"{full} -> {os.path.join(public, name)}")
         elif os.path.isdir(full):
             copy_static(full, os.path.join(public, name))
+
+
+def generate_pages_recursive(content: str, public: str) -> None:
+    template = os.path.join(os.getcwd(), "template.html")
+    for name in os.listdir(content):
+        full = os.path.join(content, name)
+        if os.path.isfile(full):
+            stripped_name = name.split(".")
+            dest = os.path.join(public, f"{stripped_name[0]}.html")
+            generate_page(full, template, dest)
+        elif os.path.isdir(full):
+            generate_pages_recursive(full, os.path.join(public, name))
 
 
 main()
