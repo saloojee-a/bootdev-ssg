@@ -10,40 +10,40 @@ def main():
         basepath = sys.argv[1]
     else:
         basepath = "/"
-    if os.path.exists("./public"):
-        shutil.rmtree("./public")
+    if os.path.exists("./docs"):
+        shutil.rmtree("./docs")
 
     path = os.path.join(os.getcwd(), "static")
-    public = os.path.join(os.getcwd(), "public")
-    copy_static(path, public)
+    docs = os.path.join(os.getcwd(), "public")
+    copy_static(path, docs)
 
     content = os.path.join(os.getcwd(), "content")
-    generate_pages_recursive(content, public, basepath)
+    generate_pages_recursive(content, docs, basepath)
 
 
-def copy_static(path: str, public: str) -> None:
-    if not os.path.isdir(public):
-        os.mkdir(public)
+def copy_static(path: str, docs: str) -> None:
+    if not os.path.isdir(docs):
+        os.mkdir(docs)
 
     for name in os.listdir(path):
         full = os.path.join(path, name)
         if os.path.isfile(full):
-            shutil.copy(full, public)
-            print(f"{full} -> {os.path.join(public, name)}")
+            shutil.copy(full, docs)
+            print(f"{full} -> {os.path.join(docs, name)}")
         elif os.path.isdir(full):
-            copy_static(full, os.path.join(public, name))
+            copy_static(full, os.path.join(docs, name))
 
 
-def generate_pages_recursive(content: str, public: str, basepath: str) -> None:
+def generate_pages_recursive(content: str, docs: str, basepath: str) -> None:
     template = os.path.join(os.getcwd(), "template.html")
     for name in os.listdir(content):
         full = os.path.join(content, name)
         if os.path.isfile(full):
             stripped_name = name.split(".")
-            dest = os.path.join(public, f"{stripped_name[0]}.html")
+            dest = os.path.join(docs, f"{stripped_name[0]}.html")
             generate_page(full, template, dest, basepath)
         elif os.path.isdir(full):
-            generate_pages_recursive(full, os.path.join(public, name), basepath)
+            generate_pages_recursive(full, os.path.join(docs, name), basepath)
 
 
 main()
