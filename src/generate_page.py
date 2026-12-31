@@ -11,7 +11,9 @@ def extract_title(markdown: str) -> str:
     raise ValueError("No H1 found.")
 
 
-def generate_page(from_path, template_path, dest_path):
+def generate_page(
+    from_path: str, template_path: str, dest_path: str, basepath: str
+) -> None:
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
     content_file = open(from_path, "r")
@@ -25,6 +27,8 @@ def generate_page(from_path, template_path, dest_path):
 
     article = template_content.replace("{{ Title }}", article_title)
     article = article.replace("{{ Content }}", md_to_string)
+    article = article.replace('href="/', f'href="{basepath}')
+    article = article.replace('src="/', f'src="{basepath}')
 
     write_path = os.path.dirname(dest_path)
     os.makedirs(write_path, exist_ok=True)

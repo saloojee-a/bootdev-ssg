@@ -1,11 +1,15 @@
 import os
 import shutil
+import sys
 
 from generate_page import generate_page
-from textnode import TextNode, TextType
 
 
 def main():
+    if len(sys.argv) > 1:
+        basepath = sys.argv[1]
+    else:
+        basepath = "/"
     if os.path.exists("./public"):
         shutil.rmtree("./public")
 
@@ -14,7 +18,7 @@ def main():
     copy_static(path, public)
 
     content = os.path.join(os.getcwd(), "content")
-    generate_pages_recursive(content, public)
+    generate_pages_recursive(content, public, basepath)
 
 
 def copy_static(path: str, public: str) -> None:
@@ -30,16 +34,16 @@ def copy_static(path: str, public: str) -> None:
             copy_static(full, os.path.join(public, name))
 
 
-def generate_pages_recursive(content: str, public: str) -> None:
+def generate_pages_recursive(content: str, public: str, basepath: str) -> None:
     template = os.path.join(os.getcwd(), "template.html")
     for name in os.listdir(content):
         full = os.path.join(content, name)
         if os.path.isfile(full):
             stripped_name = name.split(".")
             dest = os.path.join(public, f"{stripped_name[0]}.html")
-            generate_page(full, template, dest)
+            generate_page(full, template, dest, basepath)
         elif os.path.isdir(full):
-            generate_pages_recursive(full, os.path.join(public, name))
+            generate_pages_recursive(full, os.path.join(public, name), basepath)
 
 
 main()
